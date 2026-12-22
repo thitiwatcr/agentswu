@@ -1,0 +1,120 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid",
+        ".write": "(auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid) && !newData.exists()",
+        "meta": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.token.firebase.sign_in_provider === 'password' && (!data.exists() || data.child('owner').val() === auth.uid) && (!newData.exists() || newData.child('owner').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['owner','title'])"
+        },
+        "roster": {
+          ".read": "auth != null",
+          ".write": "auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid"
+        },
+        "bonus": {
+          ".read": "auth != null && root.child('rooms/'+$room+'/players/'+auth.uid).exists()",
+          ".write": "auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid",
+          "$uid": {
+            ".validate": "newData.isNumber()"
+          }
+        },
+        "banned": {
+          ".write": "auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid"
+          }
+        },
+        "players": {
+          ".read": "auth != null && root.child('rooms/'+$room+'/players/'+auth.uid).exists()",
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".write": "(auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid) || (auth != null && auth.uid === $uid && newData.exists() && root.child('rooms/'+$room+'/meta').exists() && !root.child('rooms/'+$room+'/banned/'+$uid).exists() && (data.exists() || (root.child('rooms/'+$room+'/meta').child('locked').val() !== true && (root.child('rooms/'+$room+'/meta').child('rosterOnly').val() !== true || (newData.child('rid').isString() && root.child('rooms/'+$room+'/roster/'+newData.child('rid').val()).exists())))))",
+            ".validate": "newData.hasChildren(['name'])",
+            "name": {
+              ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 40"
+            },
+            "org": {
+              ".validate": "newData.isString() && newData.val().length <= 60"
+            },
+            "rid": {
+              ".validate": "newData.isString() && newData.val().length <= 40"
+            },
+            "joinedAt": {
+              ".validate": "newData.isNumber()"
+            },
+            "help": {
+              ".validate": "newData.isBoolean()"
+            },
+            "look": {
+              "$k": {
+                ".validate": "newData.isString() && newData.val().length <= 10"
+              }
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        },
+        "progress": {
+          ".read": "auth != null && root.child('rooms/'+$room+'/players/'+auth.uid).exists()",
+          "$uid": {
+            ".write": "auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid",
+            "$st": {
+              ".write": "auth != null && auth.uid === $uid && !root.child('rooms/'+$room+'/banned/'+$uid).exists() && root.child('rooms/'+$room+'/players/'+$uid).exists() && !data.exists() && newData.exists()",
+              ".validate": "$st.matches(/^s[1-6]$/) && newData.hasChildren(['score','ans','at'])",
+              "score": {
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+              },
+              "ans": {
+                ".validate": "newData.isString() && newData.val().matches(/^[1h0]{1,12}$/)"
+              },
+              "at": {
+                ".validate": "newData.isNumber()"
+              },
+              "$x": {
+                ".validate": false
+              }
+            },
+            "chips": {
+              "$c": {
+                ".write": "auth != null && auth.uid === $uid && !root.child('rooms/'+$room+'/banned/'+$uid).exists() && root.child('rooms/'+$room+'/players/'+$uid).exists() && !data.exists()",
+                ".validate": "newData.val() === true && $c.matches(/^c([1-9]|10)$/)"
+              }
+            }
+          }
+        },
+        "pos": {
+          ".read": "auth != null && root.child('rooms/'+$room+'/players/'+auth.uid).exists()",
+          "$uid": {
+            ".write": "(auth != null && root.child('rooms/'+$room+'/meta/owner').val() === auth.uid) || (auth != null && auth.uid === $uid && (!newData.exists() || root.child('rooms/'+$room+'/players/'+$uid).exists()))",
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= -120 && newData.val() <= 120"
+            },
+            "z": {
+              ".validate": "newData.isNumber() && newData.val() >= -120 && newData.val() <= 120"
+            },
+            "r": {
+              ".validate": "newData.isNumber()"
+            },
+            "e": {
+              ".validate": "newData.isString() && newData.val().length <= 4"
+            },
+            "$x": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    },
+    "teachers": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && auth.token.firebase.sign_in_provider === 'password'"
+      }
+    }
+  }
+}
